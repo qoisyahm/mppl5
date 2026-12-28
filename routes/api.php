@@ -15,10 +15,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ── 1. Autentikasi Universal (Admin & Masyarakat) ─────────────────────────
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/admin/login', [AdminAuthController::class, 'login']);
-Route::post('/send-otp', [OtpController::class, 'sendOtp']);
-Route::post('/verify-otp', [OtpController::class, 'verifyOtp']);
+// Dibatasi per IP supaya password dan OTP tidak bisa ditebak berulang-ulang
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/admin/login', [AdminAuthController::class, 'login']);
+    Route::post('/send-otp', [OtpController::class, 'sendOtp']);
+    Route::post('/verify-otp', [OtpController::class, 'verifyOtp']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);

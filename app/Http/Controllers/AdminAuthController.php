@@ -27,10 +27,6 @@ class AdminAuthController extends Controller
                 'password' => ['required', 'string', 'min:4'],
             ]);
 
-            // Kredensial hardcoded darurat jika database belum siap / belum ada user admin
-            $isEmergencyAdmin = ($validated['email'] === 'admin@simpel.go.id' || $validated['email'] === 'admin@sipelik.go.id')
-                                && ($validated['password'] === 'admin123' || $validated['password'] === 'rahasia123');
-
             // Coba cari di database
             $admin = null;
             try {
@@ -70,55 +66,9 @@ class AdminAuthController extends Controller
                 ]);
             }
 
-            // Fallback emergency admin (jika DB belum di-seed)
-            if ($isEmergencyAdmin) {
-                // Buat atau update di DB jika koneksi tersedia
-                try {
-                    if (! $admin) {
-                        $adminData = [
-                            'name' => 'Administrator SIMPEL',
-                            'email' => $validated['email'],
-                            'password' => Hash::make($validated['password']),
-                        ];
-                        if (Schema::hasColumn('users', 'role')) {
-                            $adminData['role'] = 'admin';
-                        }
-                        if (Schema::hasColumn('users', 'nama')) {
-                            $adminData['nama'] = 'Administrator SIMPEL';
-                        }
-                        $admin = User::create($adminData);
-                    }
-                } catch (\Throwable $seedEx) {
-                    Log::warning('Auto create admin warning: '.$seedEx->getMessage());
-                }
-
-                try {
-                    session([
-                        'admin_logged_in' => true,
-                        'admin_user' => $admin ? $admin->id : 1,
-                    ]);
-                } catch (\Throwable $sEx) {
-                }
-
-                $token = $admin ? $admin->createToken('auth_token_admin', ['admin'])->plainTextToken : 'emergency-admin-token';
-
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Login admin berhasil.',
-                    'token' => $token,
-                    'token_type' => 'Bearer',
-                    'user' => [
-                        'id' => $admin ? $admin->id : 1,
-                        'name' => 'Administrator SIMPEL',
-                        'email' => $validated['email'],
-                        'role' => 'admin',
-                    ],
-                ]);
-            }
-
             return response()->json([
                 'success' => false,
-                'message' => 'Email atau kata sandi admin salah. Pastikan menggunakan admin@simpel.go.id / admin123',
+                'message' => 'Email atau kata sandi admin salah.',
             ], 401);
 
         } catch (ValidationException $ve) {
@@ -132,7 +82,7 @@ class AdminAuthController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal login admin: '.$e->getMessage(),
+                'message' => 'Login admin sedang bermasalah. Coba lagi nanti.',
             ], 500);
         }
     }

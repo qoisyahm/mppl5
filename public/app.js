@@ -1,18 +1,7 @@
 // ==========================================================================
-// SIMPEL AUTH HELPER & EMAILJS INTEGRATION
-// Kombinasi backend Laravel (OTP generator & database) + EmailJS untuk kirim email real.
+// SIMPEL AUTH HELPER
+// Kode OTP dibuat dan dikirim lewat email oleh backend Laravel.
 // ==========================================================================
-
-const EMAILJS_CONFIG = {
-  publicKey: '6h5g2PK9bo1oKvatZ',
-  serviceId: 'service_vo0exbc',
-  templateId: 'template_5pg81ct',
-};
-
-// Inisialisasi EmailJS SDK jika library tersedia
-if (typeof emailjs !== 'undefined') {
-  emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
-}
 
 /**
  * Base URL untuk semua endpoint Laravel API.
@@ -48,8 +37,7 @@ const SIMPEL_JSON_HEADERS = {
 // --------------------------------------------------------------------------
 /**
  * Meminta kode OTP dikirim ke alamat email yang diberikan.
- * 1. Minta kode OTP acak dari backend Laravel (/api/send-otp) -> disimpan di database
- * 2. Kirim kode OTP tersebut langsung ke Gmail via EmailJS SDK
+ * Kode dibuat dan dikirim oleh backend Laravel (/api/send-otp).
  *
  * @param  {string} email  - Alamat email tujuan pengiriman OTP
  * @returns {Promise<{success: boolean, message: string}>}
@@ -71,32 +59,9 @@ async function requestOtp(email) {
       return { success: false, message: errorMsg };
     }
 
-    // Kirim email via EmailJS browser SDK ke inbox pengguna
-    if (typeof emailjs !== 'undefined' && data.otp_code) {
-      try {
-        const templateParams = {
-          to_email: email,
-          email: email,
-          to_name: email.split('@')[0],
-          name: email.split('@')[0],
-          otp_code: data.otp_code,
-          otp: data.otp_code,
-          code: data.otp_code,
-          passcode: data.otp_code,
-          message: `Kode verifikasi OTP Anda untuk masuk ke sistem SIMPEL adalah: ${data.otp_code}. Kode ini berlaku selama 5 menit.`,
-        };
-
-        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, templateParams, EMAILJS_CONFIG.publicKey);
-        console.log('[EmailJS] Berhasil mengirim email OTP ke:', email);
-      } catch (emailErr) {
-        console.warn('[EmailJS] Pengiriman email gagal via SDK:', emailErr);
-      }
-    }
-
     return {
       success: true,
       message: `Kode OTP telah dikirim ke email ${email}. Silakan periksa kotak masuk atau spam.`,
-      otp_code: data.otp_code,
     };
 
   } catch (networkError) {
@@ -170,7 +135,7 @@ async function submitOtp(email, code) {
  * @returns {Promise<{success: boolean, message: string, user?: object}>}
  *
  * @example
- *   const result = await SimpelAuth.adminLogin('admin@simpel.go.id', 'rahasia123');
+ *   const result = await SimpelAuth.adminLogin(email, password);
  *   if (result.success) {
  *     console.log('Admin login:', result.user.name);
  *   }
@@ -656,7 +621,6 @@ const DEFAULT_USERS = [
     id: "USR-001",
     name: "Budi Santoso",
     email: "warga@sipelik.go.id",
-    password: "warga123",
     role: "citizen", // Warga
     phone: "081234567890",
     identifier: "3578012345670001",
@@ -666,7 +630,6 @@ const DEFAULT_USERS = [
     id: "USR-002",
     name: "Ir. Hendro Wibowo, S.T.",
     email: "petugas@sipelik.go.id",
-    password: "petugas123",
     role: "officer", // Petugas Kota
     phone: "081398765432",
     identifier: "198504122010011005",
@@ -676,7 +639,6 @@ const DEFAULT_USERS = [
     id: "USR-ADM",
     name: "Administrator SIMPEL",
     email: "admin@simpel.go.id",
-    password: "admin123",
     role: "admin", // Administrator Sistem
     phone: "081200000000",
     identifier: "ADMIN-001",
@@ -686,7 +648,6 @@ const DEFAULT_USERS = [
     id: "USR-ADM-2",
     name: "Administrator SIPELIK",
     email: "admin@sipelik.go.id",
-    password: "admin123",
     role: "admin", // Administrator Sistem
     phone: "081200000000",
     identifier: "ADMIN-002",
@@ -1112,28 +1073,18 @@ function initAuthSystem() {
     const result = await SimpelAuth.adminLogin(email, password);
     setLoading(btn, btnText, spinner, false);
 
-    // Kredensial darurat jika server backend offline / database error
-    const isOfflineAdmin = (email === "admin@simpel.go.id" || email === "admin@sipelik.go.id") &&
-                           (password === "admin123" || password === "rahasia123");
-
-    if (!result.success && !isOfflineAdmin) { 
-      showMsg(msgEl, result.message, "error-state"); 
-      return; 
+    if (!result.success) {
+      showMsg(msgEl, result.message, "error-state");
+      return;
     }
 
-    const apiUser = result.success ? result.user : {
-      id: "USR-ADM",
-      name: "Administrator SIMPEL",
-      email: email,
-      role: "admin"
-    };
+    const apiUser = result.user;
 
     const adminUser = {
       id: apiUser.id, 
       name: apiUser.name || "Administrator SIMPEL", 
       email: apiUser.email,
       role: "admin", 
-      password: password, 
       phone: "", 
       agency: "Admin SIMPEL"
     };

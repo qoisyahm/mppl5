@@ -57,7 +57,7 @@ Dengan SIMPEL, warga tidak hanya dapat mengirimkan aduan beserta foto bukti dan 
 - **Ekspor Dokumen Resmi**: Unduh rekapitulasi data laporan ke dalam format **PDF Resmi** bersertifikat instansi.
 
 ### 6.Autentikasi Pengguna & Petugas
-- **Warga**: Masuk aman tanpa password rumit menggunakan kode verifikasi **OTP Email Nyata** (dikirimkan langsung ke kotak masuk pengguna melalui integrasi EmailJS).
+- **Warga**: Masuk aman tanpa password rumit menggunakan kode verifikasi **OTP Email Nyata** (dikirimkan langsung ke kotak masuk pengguna oleh server).
 - **Petugas / Administrator**: Login berotoritas tinggi dengan kredensial staf dinas resmi.
 
 ---
@@ -70,7 +70,7 @@ Dengan SIMPEL, warga tidak hanya dapat mengirimkan aduan beserta foto bukti dan 
 | **Frontend Rendering** | Blade Templating Engine, Semantic HTML5 |
 | **Styling & Design System** | Modern Vanilla CSS (LAPOR! Civic Red visual identity, Flexbox/Grid, Responsive Mobile-First) |
 | **Peta Digital (GIS)** | [Leaflet.js](https://leafletjs.com/) v1.9.4 & OpenStreetMap Tiles |
-| **Layanan Email OTP** | EmailJS Browser SDK & Laravel OTP Service |
+| **Layanan Email OTP** | Laravel Mail (SMTP) |
 | **Ekspor PDF** | jsPDF & jsPDF-AutoTable |
 | **Penyimpanan Data** | SQLite / MySQL & Browser Local Storage Synchronization |
 
@@ -128,12 +128,10 @@ Dengan SIMPEL, warga tidak hanya dapat mengirimkan aduan beserta foto bukti dan 
 
 ---
 
-## Kredensial Uji Coba Default
+## Akun Uji Coba
 
-- **Akun Warga**: Masukkan email aktif Anda pada menu **Masuk**, sistem akan mengirimkan 6 digit OTP langsung ke email Anda.
-- **Akun Administrator**:
-  - Email: `admin@simpel.go.id`
-  - Password: `admin123`
+- **Akun Warga**: Masukkan email aktif Anda pada menu **Masuk**, sistem akan mengirimkan 6 digit OTP. Dengan `MAIL_MAILER=log` (bawaan), kodenya ada di `storage/logs/laravel.log`; untuk kirim email sungguhan isi pengaturan SMTP di `.env`.
+- **Akun Administrator**: tidak ada akun bawaan. Buat sendiri dengan `php artisan admin:buat email@contoh.com`, perintah yang sama juga dipakai untuk mengganti password.
 
 ---
 

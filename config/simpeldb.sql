@@ -316,8 +316,7 @@ CREATE TABLE `users` (
 -- Dumping data untuk tabel `users`
 --
 
-INSERT INTO `users` (`id`, `nama`, `email`, `password`, `role`, `email_verified_at`, `created_at`, `updated_at`) VALUES
-(1, 'Administrator SIMPEL', 'admin@simpel.go.id', '$2y$12$t9bjSLLUkNGpnnIywUPqG.x5WJYLMoCeepm1wUpP9mBk8ej0XcUDu', 'admin', NULL, '2026-10-16 09:08:33', '2026-10-16 09:08:33');
+-- Akun admin sengaja tidak disertakan. Buat dengan: php artisan admin:buat email@contoh.com
 
 --
 -- Indexes for dumped tables

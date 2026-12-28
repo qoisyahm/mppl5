@@ -45,17 +45,21 @@ class OtpController extends Controller
             'is_used' => false,
         ]);
 
-        // Kirim email OTP via Laravel Mail (tersimpan di log)
+        // Kode hanya dikirim lewat email, jangan pernah ikut di respons API
         try {
             Mail::to($email)->send(new SendOtpMail($otpCode));
         } catch (\Throwable $e) {
-            Log::warning('Mail send notice: '.$e->getMessage());
+            Log::error('Gagal mengirim email OTP: '.$e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Email OTP gagal dikirim. Coba lagi beberapa saat lagi.',
+            ], 503);
         }
 
         return response()->json([
             'success' => true,
             'message' => 'Kode OTP telah dikirim ke email '.$email.'. Berlaku selama 5 menit.',
-            'otp_code' => $otpCode,
         ]);
     }
 
